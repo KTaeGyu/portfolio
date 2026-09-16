@@ -9,7 +9,6 @@ export const profile: Profile = {
   highlights: [
     { value: 'TODO — n년', label: '개발 · 운영 경력' },
     { value: '5대', label: '무중단 배포 전환' },
-    { value: 'TODO — n개', label: '연계 시스템' },
   ],
   links: [
     { label: 'GitHub', href: 'https://github.com/KTaeGyu' },
