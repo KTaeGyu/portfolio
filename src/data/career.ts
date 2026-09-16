@@ -3,7 +3,7 @@ import type { CareerEntry } from './types'
 export const career: CareerEntry[] = [
   {
     period: '2025.02 ~ 재직 중',
-    organization: '대학 전산 부서',
+    organization: '한국외국어대학교',
     role: '시스템 개발 · 운영',
     points: [
       '행정 업무 시스템의 신규 개발과 기존 시스템 운영을 함께 담당',
