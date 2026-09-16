@@ -5,11 +5,13 @@ import { Gate } from './components/Gate'
 import { RolePicker } from './components/RolePicker'
 import { Explorer } from './components/Explorer'
 import { AllProjects } from './components/AllProjects'
+import { ProjectDialog } from './components/ProjectDialog'
 import { Career } from './components/Career'
 import { About } from './components/About'
 import { Skills } from './components/Skills'
 import { Contact } from './components/Contact'
 import { workProjects, sideProjects } from './data/projects'
+import type { Project } from './data/types'
 import { profile } from './data/profile'
 import { roles, type RoleId } from './data/roles'
 import { resumeUrl, gateStorageKey } from './data/site'
@@ -41,6 +43,8 @@ export default function App() {
    */
   const [roleId, setRoleId] = useState<RoleId | null>(readRoleFromUrl)
   const [passed, setPassed] = useState(readPassed)
+  /** 모달에 펴 둔 프로젝트. null 이면 닫혀 있다 */
+  const [detail, setDetail] = useState<Project | null>(null)
 
   const pickRole = useCallback((id: RoleId) => {
     setRoleId(id)
@@ -117,9 +121,9 @@ export default function App() {
         <Hero role={role} onChangeRole={changeRole} />
         <main>
           {/* key — 자리가 바뀌면 고른 프로젝트도 첫 칸으로 되돌린다 */}
-          <Explorer key={role.id} role={role} pool={allProjects} />
+          <Explorer key={role.id} role={role} pool={allProjects} onOpen={setDetail} />
           <Skills role={role} />
-          <AllProjects items={allProjects} />
+          <AllProjects items={allProjects} onOpen={setDetail} />
           <Career />
           <About />
           <Contact />
@@ -128,6 +132,8 @@ export default function App() {
           © {new Date().getFullYear()} {profile.name}
         </footer>
       </div>
+      {/* 모달은 하나만 둔다 — 대표 프로젝트와 전체 프로젝트가 같이 쓴다 */}
+      <ProjectDialog project={detail} onClose={() => setDetail(null)} />
     </>
   )
 }

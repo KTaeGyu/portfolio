@@ -6,6 +6,14 @@ type Props = {
   role: RoleView
   /** 고를 수 있는 전부. featured 는 여기서 id 로 찾는다 */
   pool: Project[]
+  /** 전문은 모달에서 편다 — 모달은 App 이 하나만 들고 있다 */
+  onOpen: (project: Project) => void
+}
+
+/** 겉면에는 판단의 첫 문장만 보인다. 나머지는 모달에서 읽는다 */
+function firstSentence(text: string) {
+  const end = text.indexOf('. ')
+  return end === -1 ? text : text.slice(0, end + 1)
 }
 
 /**
@@ -14,7 +22,7 @@ type Props = {
  * 프로젝트가 늘어도 화면이 길어지지 않는 것이 이 구조를 고른 이유다 —
  * 늘어나는 것은 「전체 프로젝트」 쪽이고 여기는 언제나 셋이다.
  */
-export function Explorer({ role, pool }: Props) {
+export function Explorer({ role, pool, onOpen }: Props) {
   const featured = role.featured
     .map((id) => pool.find((project) => project.id === id))
     .filter((project): project is Project => Boolean(project))
@@ -87,22 +95,16 @@ export function Explorer({ role, pool }: Props) {
           </div>
         )}
 
-        <details className="case__more">
-          <summary>내가 맡은 일 보기 ↗</summary>
-          <p className="case__role">{current.role}</p>
-          <ul className="case__approach">
-            {current.approach.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </details>
-
+        {/* 안 눌러 보는 사람에게도 「판단을 적어 뒀다」까지는 남긴다 */}
         {current.decision && (
-          <details className="case__more">
-            <summary>갈림길에서 무엇을 골랐나 ↗</summary>
-            <p>{current.decision}</p>
-          </details>
+          <p className="case__peek">
+            <b>갈림길</b> {firstSentence(current.decision)}
+          </p>
         )}
+
+        <button type="button" className="case__open" onClick={() => onOpen(current)}>
+          상세 보기 →
+        </button>
 
         <div className="chips case__stack">
           {current.stack.map((item) => (
@@ -111,16 +113,6 @@ export function Explorer({ role, pool }: Props) {
             </span>
           ))}
         </div>
-
-        {current.links && current.links.length > 0 && (
-          <div className="case__links">
-            {current.links.map((link) => (
-              <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                {link.label} ↗
-              </a>
-            ))}
-          </div>
-        )}
       </article>
     </section>
   )
